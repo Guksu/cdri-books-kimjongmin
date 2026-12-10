@@ -104,6 +104,7 @@ src/
 ## 라이브러리 선택 이유
 
 - **React 19 + TypeScript + Vite**: 과제 필수 기술 스택(React, TypeScript)을 따르며, SSR이 필요 없는 2페이지 규모 SPA로 구성해 빌드와 개발 피드백 속도가 빠른 Vite를 선택했습니다.
+- **pnpm**: `package.json`에 선언하지 않은 패키지는 import할 수 없어 유령 의존성을 막아 줍니다. 전역 저장소와 하드 링크로 설치가 빠르고 디스크 사용량이 적으며, `pnpm-lock.yaml`과 `packageManager` 필드로 동일한 설치 환경을 재현합니다.
 - **TanStack Query**: 과제 필수 기술 스택이자 무한 스크롤(`useInfiniteQuery`), 요청 취소(`AbortSignal`), 캐싱, 로딩/에러 상태 관리를 일관되게 처리하기 위해 사용했습니다.
 - **axios**: 공통 `baseURL`, 인증 헤더, 타임아웃 설정을 인스턴스 단위로 관리하고, HTTP 에러를 예외로 던져 TanStack Query의 에러 흐름과 자연스럽게 연결했습니다.
 - **Zustand (`persist`)**: 브라우저 영속 상태(찜 목록, 검색 기록)와 화면 간 메모리 상태(마지막 검색 쿼리)를 보일러플레이트 없이 관리하고, 셀렉터 단위로 구독 범위를 제어하기 위해 선택했습니다.
