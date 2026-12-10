@@ -1,1 +1,72 @@
 @import 'tailwindcss';
+
+/*
+ * 피그마 Style 프레임의 토큰을 그대로 옮긴 테마.
+ * 색상: Palette / Text / UI, 타이포: Title1~3, Body1~2, Caption, Small
+ */
+@theme {
+  --font-sans: 'Noto Sans KR', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Palette */
+  --color-primary: #4880ee;
+  --color-red: #e84118;
+  --color-gray: #dadada;
+  --color-light-gray: #f2f4f6;
+  --color-black: #222222;
+
+  /* Text */
+  --color-content-title: #1a1e27;
+  --color-content-primary: #353c49;
+  --color-content-secondary: #6d7582;
+  --color-content-subtitle: #8d94a0;
+
+  /* UI */
+  --color-divider: #d2d6da;
+  --color-icon: #b1b8c0;
+
+  /* Typography: 크기 / 행간 / 굵기 */
+  --text-title1: 24px;
+  --text-title1--line-height: 24px;
+  --text-title1--font-weight: 700;
+  --text-title2: 22px;
+  --text-title2--line-height: 24px;
+  --text-title2--font-weight: 700;
+  --text-title3: 18px;
+  --text-title3--line-height: 18px;
+  --text-title3--font-weight: 700;
+  --text-body1: 20px;
+  --text-body1--line-height: 20px;
+  --text-body1--font-weight: 500;
+  --text-body2: 14px;
+  --text-body2--line-height: 14px;
+  --text-body2--font-weight: 500;
+  --text-body2-bold: 14px;
+  --text-body2-bold--line-height: 14px;
+  --text-body2-bold--font-weight: 700;
+  --text-caption: 16px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-small: 10px;
+  --text-small--line-height: 10px;
+  --text-small--font-weight: 500;
+
+  --shadow-popover: 0 4px 14px 6px rgb(151 151 151 / 0.15);
+  --shadow-dropdown: 0 0 4px 0 rgb(0 0 0 / 0.25);
+}
+
+@layer base {
+  body {
+    /* 디자인이 데스크톱 한 종이라 최소 폭을 고정한다. */
+    min-width: 1280px;
+    color: var(--color-content-primary);
+    background-color: #fff;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
