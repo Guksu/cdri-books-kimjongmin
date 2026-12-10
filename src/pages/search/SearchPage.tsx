@@ -26,10 +26,13 @@ export function SearchPage() {
 
   const hasQuery = condition.query.length > 0;
   const books = data?.books ?? [];
+  const isLoading = hasQuery && isPending;
+  // 검색 전에는 0건, 요청이 실패해 건수를 알 수 없으면 null(건수 미표시)
+  const totalCount = hasQuery ? (data?.totalCount ?? null) : 0;
 
   const renderResult = () => {
     if (!hasQuery) return <EmptyState message="검색된 결과가 없습니다." className="mt-[84px]" />;
-    if (isPending) return <BookListSkeleton />;
+    if (isLoading) return <BookListSkeleton />;
     // 첫 페이지 실패만 전체 에러로 표시하고, 추가 페이지 실패는 목록 하단에서 별도 처리
     if (isError && books.length === 0) {
       return (
@@ -68,7 +71,7 @@ export function SearchPage() {
     <>
       <SearchBox condition={condition} onSearch={search} />
       <div className="mt-6">
-        <CountText label="도서 검색 결과" count={hasQuery ? (data?.totalCount ?? 0) : 0} />
+        <CountText label="도서 검색 결과" count={totalCount} loading={isLoading} />
       </div>
       <div className="mt-9">{renderResult()}</div>
     </>
