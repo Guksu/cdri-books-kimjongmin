@@ -3,10 +3,8 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** 아이콘만 있는 버튼이라 이름을 반드시 받는다. */
   'aria-label': string;
   icon: string;
-  /** 아이콘 한 변의 길이(px) */
   size?: number;
 }
 

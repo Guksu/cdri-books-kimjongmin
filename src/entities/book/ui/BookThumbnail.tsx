@@ -6,7 +6,6 @@ interface BookThumbnailProps {
   src: string;
   title: string;
   size: 'sm' | 'lg';
-  /** 표지 오른쪽 위에 올리는 요소(찜 버튼 등) */
   overlay?: ReactNode;
 }
 
@@ -15,7 +14,6 @@ const SIZE = {
   lg: { width: 210, height: 280, box: 'h-[280px] w-[210px]', overlay: 'top-2 right-2 size-6' },
 } as const;
 
-/** 책 표지. 크기를 고정해 이미지가 늦게 떠도 레이아웃이 밀리지 않게 한다. */
 export function BookThumbnail({ src, title, size, overlay }: BookThumbnailProps) {
   const { width, height, box, overlay: overlayClass } = SIZE[size];
 

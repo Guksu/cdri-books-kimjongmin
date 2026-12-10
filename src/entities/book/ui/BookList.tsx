@@ -5,7 +5,6 @@ import { BookListItem, type BookOverlayProps } from './BookListItem';
 
 interface BookListProps {
   books: Book[];
-  /** 각 책 표지 위에 올릴 컴포넌트(찜 버튼) */
   Overlay?: ComponentType<BookOverlayProps>;
 }
 

@@ -5,10 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-/**
- * FSD 계층의 의존 방향(app → pages → features → entities → shared)을 강제한다.
- * 각 계층은 자신보다 위에 있는 계층을 import할 수 없다.
- */
+// FSD 레이어 의존 방향(app -> pages -> features -> entities -> shared) 강제
 const LAYERS = ['shared', 'entities', 'features', 'pages', 'app'];
 
 const layerBoundaries = LAYERS.slice(0, -1).map((layer, index) => {

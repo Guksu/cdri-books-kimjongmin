@@ -9,10 +9,6 @@ interface WishlistToggleButtonProps {
   book: Book;
 }
 
-/**
- * 하트 모양 찜 버튼. 크기는 부모가 정한다(목록 16px, 상세 24px).
- * 이 책의 찜 여부(boolean)만 구독하므로, 다른 책을 찜해도 이 버튼은 다시 그려지지 않는다.
- */
 export function WishlistToggleButton({ book }: WishlistToggleButtonProps) {
   const wished = useWishlistStore((state) => isWished(state.items, book.id));
   const toggle = useWishlistStore((state) => state.toggle);
