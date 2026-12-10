@@ -3,6 +3,7 @@ import { BookList } from '@/entities/book/ui/BookList';
 import { BookListSkeleton } from '@/entities/book/ui/BookListSkeleton';
 import { useBookSearchCondition } from '@/features/search-books/model/useBookSearchCondition';
 import { SearchBox } from '@/features/search-books/ui/SearchBox';
+import { WishlistToggleButton } from '@/features/toggle-wishlist/ui/WishlistToggleButton';
 import { CountText } from '@/shared/ui/CountText';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -37,7 +38,7 @@ export function SearchPage() {
 
     return (
       <>
-        <BookList books={books} />
+        <BookList books={books} Overlay={WishlistToggleButton} />
         {isFetchingNextPage && <BookListSkeleton count={3} />}
         {isFetchNextPageError && (
           <ErrorState
