@@ -1,4 +1,4 @@
-import { memo, useId, useState, type ComponentType } from 'react';
+import { memo, useState, type ComponentType } from 'react';
 
 import iconChevron from '@/shared/assets/icon-chevron.svg';
 import { cn } from '@/shared/lib/cn';
@@ -9,28 +9,18 @@ import { formatPrice } from '../lib/formatPrice';
 import type { Book } from '../model/book';
 import { BookThumbnail } from './BookThumbnail';
 
-/** 표지 위에 올리는 컴포넌트가 받는 props */
 export interface BookOverlayProps {
   book: Book;
 }
 
 interface BookListItemProps {
   book: Book;
-  /**
-   * 표지 오른쪽 위에 올릴 컴포넌트(찜 버튼).
-   * 책 엔티티가 찜 기능을 직접 알지 않도록 바깥에서 주입받는다.
-   * 요소가 아니라 컴포넌트를 받으므로 참조가 고정되어 memo가 깨지지 않는다.
-   */
+  // ReactNode 대신 컴포넌트 타입을 받아 참조를 고정(memo 무효화 방지)
   Overlay?: ComponentType<BookOverlayProps>;
 }
 
-/**
- * 책 한 권의 행. "상세보기"를 누르면 같은 자리에서 상세 정보로 펼쳐진다.
- * 펼침 상태를 행 안에 두어, 한 행을 여닫아도 다른 행은 다시 그려지지 않는다.
- */
 function BookListItemBase({ book, Overlay }: BookListItemProps) {
   const [expanded, setExpanded] = useState(false);
-  const detailId = useId();
 
   const authors = book.authors.join(', ');
   const overlay = Overlay && <Overlay book={book} />;
@@ -40,7 +30,6 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
       variant="secondary"
       className="w-[115px]"
       aria-expanded={expanded}
-      aria-controls={detailId}
       onClick={() => setExpanded((prev) => !prev)}
     >
       상세보기
@@ -76,10 +65,7 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
   }
 
   return (
-    <li
-      id={detailId}
-      className="flex min-h-[344px] gap-8 border-b border-divider pt-6 pr-4 pb-10 pl-[54px]"
-    >
+    <li className="flex min-h-[344px] gap-8 border-b border-divider pt-6 pr-4 pb-10 pl-[54px]">
       <BookThumbnail src={book.thumbnail} title={book.title} size="lg" overlay={overlay} />
       <div className="w-[360px] shrink-0 pt-5">
         <div className="flex items-center gap-4">
@@ -107,10 +93,6 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
   );
 }
 
-/**
- * 목록이 길어져도 다음 묶음을 불러올 때 이미 그린 행은 다시 그리지 않도록 memo로 감싼다.
- * book과 Overlay 참조가 그대로면 건너뛴다(기본 얕은 비교).
- */
 export const BookListItem = memo(BookListItemBase);
 
 interface PriceRowProps {

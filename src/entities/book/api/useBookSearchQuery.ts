@@ -9,7 +9,6 @@ import {
 } from './bookSearchQuery';
 import { searchBooks } from './searchBooks';
 
-/** 검색 조건에 맞는 책을 10개씩 이어 불러온다. 검색어가 비어 있으면 요청하지 않는다. */
 export function useBookSearchQuery({ query, target }: BookSearchCondition) {
   return useInfiniteQuery({
     queryKey: bookQueryKeys.search({ query, target }),

@@ -1,3 +1,4 @@
+import { getSearchErrorMessage } from '@/entities/book/api/searchBooks';
 import { useBookSearchQuery } from '@/entities/book/api/useBookSearchQuery';
 import { BookList } from '@/entities/book/ui/BookList';
 import { BookListSkeleton } from '@/entities/book/ui/BookListSkeleton';
@@ -27,13 +28,19 @@ export function SearchPage() {
   const books = data?.books ?? [];
 
   const renderResult = () => {
-    if (!hasQuery) return <EmptyState message="검색된 결과가 없습니다." className="mt-[120px]" />;
+    if (!hasQuery) return <EmptyState message="검색된 결과가 없습니다." className="mt-[84px]" />;
     if (isPending) return <BookListSkeleton />;
     if (isError && books.length === 0) {
-      return <ErrorState message={error.message} onRetry={refetch} className="mt-[120px]" />;
+      return (
+        <ErrorState
+          message={getSearchErrorMessage(error)}
+          onRetry={refetch}
+          className="mt-[84px]"
+        />
+      );
     }
     if (books.length === 0) {
-      return <EmptyState message="검색된 결과가 없습니다." className="mt-[120px]" />;
+      return <EmptyState message="검색된 결과가 없습니다." className="mt-[84px]" />;
     }
 
     return (

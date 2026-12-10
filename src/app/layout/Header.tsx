@@ -1,31 +1,38 @@
 import { Link, NavLink } from 'react-router';
 
+import { useLastSearchStore } from '@/features/search-books/model/lastSearchStore';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 
-const NAV_ITEMS = [
-  { to: ROUTES.search, label: '도서 검색' },
-  { to: ROUTES.wishlist, label: '내가 찜한 책' },
-] as const;
+const NAV_LINK_CLASS = 'text-body1 text-content-primary border-b pt-[7px] pb-1.5';
 
 export function Header() {
+  const lastSearch = useLastSearchStore((state) => state.search);
+
+  const navItems = [
+    { to: { pathname: ROUTES.search, search: lastSearch }, label: '도서 검색' },
+    { to: { pathname: ROUTES.wishlist, search: '' }, label: '내가 찜한 책' },
+  ];
+
   return (
     <header className="h-20 bg-white">
-      <div className="mx-auto flex h-full max-w-[1920px] items-center px-[8.33%]">
-        <Link to={ROUTES.search} className="text-title1 text-content-primary">
-          CERTICOS BOOKS
-        </Link>
-        <nav aria-label="주요 메뉴" className="ml-[20.83%] flex gap-14">
-          {NAV_ITEMS.map(({ to, label }) => (
+      <div className="relative mx-auto flex h-full max-w-[1920px] items-center pl-[8.33%]">
+        <h1 className="text-title1">
+          <Link to={ROUTES.search} className="text-content-primary">
+            CERTICOS BOOKS
+          </Link>
+        </h1>
+        <nav
+          aria-label="주요 메뉴"
+          className="absolute inset-y-0 left-[39.95%] flex items-center gap-14"
+        >
+          {navItems.map(({ to, label }) => (
             <NavLink
-              key={to}
+              key={label}
               to={to}
               end
               className={({ isActive }) =>
-                cn(
-                  'border-b pt-[9px] pb-2 text-body1 text-content-primary',
-                  isActive ? 'border-primary' : 'border-transparent',
-                )
+                cn(NAV_LINK_CLASS, isActive ? 'border-primary' : 'border-transparent')
               }
             >
               {label}

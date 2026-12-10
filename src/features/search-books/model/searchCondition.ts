@@ -14,11 +14,7 @@ function isSearchTarget(value: string | null): value is SearchTarget {
   return SEARCH_TARGETS.includes(value as SearchTarget);
 }
 
-/**
- * URL 쿼리스트링을 검색 조건으로 읽는다.
- * target이 있으면 상세 검색, 없으면 전체 검색이다. 둘을 한 조건으로 표현해
- * "전체 검색과 상세 검색은 동시에 진행할 수 없다"는 규칙이 구조적으로 지켜진다.
- */
+// target 유무로 상세 검색과 전체 검색을 구분해 두 모드가 동시에 적용되지 않도록 함
 export function parseSearchCondition(params: URLSearchParams): BookSearchCondition {
   const query = params.get(QUERY_PARAM)?.trim() ?? '';
   const target = params.get(TARGET_PARAM);

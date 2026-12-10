@@ -6,7 +6,6 @@ export type ButtonSize = 'lg' | 'md' | 'sm';
 export interface ButtonStyleProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** 부모 너비를 가득 채운다. */
   fullWidth?: boolean;
   className?: string;
 }
@@ -23,7 +22,6 @@ const SIZE_CLASS: Record<ButtonSize, string> = {
   sm: 'h-[35px] px-2.5 text-body2',
 };
 
-/** Button과 LinkButton이 같은 모양을 쓰도록 클래스를 한 곳에서 만든다. */
 export function buttonClassName({
   variant = 'primary',
   size = 'lg',

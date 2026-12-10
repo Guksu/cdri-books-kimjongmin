@@ -8,10 +8,6 @@ interface SearchBoxProps {
   onSearch: (condition: BookSearchCondition) => void;
 }
 
-/**
- * 전체 검색 입력창과 상세 검색 팝업을 묶은 검색 영역.
- * 상세 검색 중에는 전체 검색어를 비우고, 전체 검색을 하면 상세 조건(target)을 버린다.
- */
 export function SearchBox({ condition, onSearch }: SearchBoxProps) {
   const generalQuery = condition.target ? '' : condition.query;
 
@@ -20,8 +16,8 @@ export function SearchBox({ condition, onSearch }: SearchBoxProps) {
       <h2 id="search-box-title" className="text-title2 text-content-title">
         도서 검색
       </h2>
-      <div className="mt-7 flex items-center gap-4">
-        {/* key로 URL의 검색어가 바뀔 때(뒤로 가기, 상세 검색 등) 입력값을 다시 맞춘다. */}
+      <div className="mt-[29px] flex items-center gap-4">
+        {/* URL 검색어가 외부에서 바뀔 때(뒤로 가기, 상세 검색 전환 등) 입력값 동기화 */}
         <SearchInput
           key={generalQuery}
           defaultValue={generalQuery}

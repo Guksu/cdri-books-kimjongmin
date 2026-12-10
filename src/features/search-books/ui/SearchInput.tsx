@@ -9,15 +9,10 @@ import { IconButton } from '@/shared/ui/IconButton';
 import { useSearchHistoryStore } from '../model/searchHistoryStore';
 
 interface SearchInputProps {
-  /** 처음 채워 둘 검색어 */
   defaultValue: string;
   onSearch: (keyword: string) => void;
 }
 
-/**
- * 전체 검색 입력창. 포커스가 있으면 아래로 검색 기록이 펼쳐진다.
- * 입력값은 지역 상태로 두어, 글자를 칠 때 검색 결과 목록이 다시 그려지지 않는다.
- */
 export function SearchInput({ defaultValue, onSearch }: SearchInputProps) {
   const [value, setValue] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
@@ -50,12 +45,12 @@ export function SearchInput({ defaultValue, onSearch }: SearchInputProps) {
   };
 
   const handleBlur = (event: FocusEvent) => {
-    // 키보드로 입력창 영역을 벗어났을 때만 닫는다. 기록 항목으로 옮겨 간 포커스는 유지한다.
+    // 검색 기록 항목으로 포커스가 이동할 때는 닫지 않고 컨테이너 밖으로 벗어날 때만 닫음
     if (!containerRef.current?.contains(event.relatedTarget)) closeHistory();
   };
 
   return (
-    <div ref={containerRef} onBlur={handleBlur} className="relative h-[50px] w-[480px]">
+    <div ref={containerRef} onBlur={handleBlur} className="relative h-[50px] w-[480px] shrink-0">
       <div
         className={cn(
           'absolute inset-x-0 top-0 z-10 bg-light-gray',

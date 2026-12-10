@@ -4,7 +4,6 @@ interface BookListSkeletonProps {
   count?: number;
 }
 
-/** 불러오는 동안 책 행과 같은 높이로 자리를 잡아 두는 뼈대 */
 export function BookListSkeleton({ count = 10 }: BookListSkeletonProps) {
   return (
     <ul aria-busy aria-label="도서 목록을 불러오는 중">

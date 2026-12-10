@@ -11,7 +11,6 @@ import { Select } from '@/shared/ui/Select';
 import { SEARCH_TARGET_OPTIONS } from '../model/searchCondition';
 
 interface DetailSearchPopoverProps {
-  /** 현재 검색 조건. 상세 검색 중이면 그 값으로 폼을 채운다. */
   condition: BookSearchCondition;
   onSearch: (condition: BookSearchCondition) => void;
 }
@@ -29,6 +28,7 @@ export function DetailSearchPopover({ condition, onSearch }: DetailSearchPopover
         <Button
           variant="outline"
           size="sm"
+          className="w-[72px] px-0"
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen((prev) => !prev)}
@@ -37,7 +37,7 @@ export function DetailSearchPopover({ condition, onSearch }: DetailSearchPopover
         </Button>
       }
     >
-      {/* 열릴 때마다 새로 마운트되어 입력값이 현재 조건으로 초기화된다. */}
+      {/* 팝오버가 열릴 때마다 새로 마운트해 현재 검색 조건으로 폼 초기화 */}
       <DetailSearchForm
         condition={condition}
         onClose={() => setOpen(false)}

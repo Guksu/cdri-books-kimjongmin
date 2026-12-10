@@ -1,9 +1,6 @@
 @import 'tailwindcss';
 
-/*
- * 피그마 Style 프레임의 토큰을 그대로 옮긴 테마.
- * 색상: Palette / Text / UI, 타이포: Title1~3, Body1~2, Caption, Small
- */
+/* Figma Style 토큰 기준 */
 @theme {
   --font-sans: 'Noto Sans KR', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
@@ -24,7 +21,7 @@
   --color-divider: #d2d6da;
   --color-icon: #b1b8c0;
 
-  /* Typography: 크기 / 행간 / 굵기 */
+  /* Typography */
   --text-title1: 24px;
   --text-title1--line-height: 24px;
   --text-title1--font-weight: 700;
@@ -56,10 +53,21 @@
 
 @layer base {
   body {
-    /* 디자인이 데스크톱 한 종이라 최소 폭을 고정한다. */
+    /* 데스크톱 단일 시안 기준 최소 너비 */
     min-width: 1280px;
     color: var(--color-content-primary);
     background-color: #fff;
+  }
+
+  /* 키보드로 이동할 때만 포커스 위치를 보여 준다. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* 입력창은 밑줄·배경으로 포커스를 드러내므로 외곽선을 겹쳐 그리지 않는다. */
+  input:focus-visible {
+    outline: none;
   }
 
   button {

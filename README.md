@@ -1,151 +1,132 @@
 # CERTICOS BOOKS
 
-카카오 책 검색 API로 도서를 검색하고, 마음에 드는 책을 찜해 두는 웹 애플리케이션입니다.
+카카오 책 검색 API를 기반으로 도서를 검색하고 관심 도서를 찜해 관리할 수 있는 웹 애플리케이션입니다.
 
 ## 프로젝트 개요
 
-| 화면                       | 기능                                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| 도서 검색 (`/`)            | 전체 검색, 상세 검색(제목·저자명·출판사), 검색 기록, 무한 스크롤, 상세보기, 구매하기, 찜하기 |
-| 내가 찜한 책 (`/wishlist`) | 찜한 책 목록(최근에 찜한 순), 찜 해제                                                        |
+데스크톱 단일 시안(최소 너비 `1280px`)을 기준으로 두 개의 화면을 구현했습니다.
 
-- **전체 검색**: 검색창에 입력하고 Enter를 누르면 검색합니다.
-- **상세 검색**: "상세검색" 버튼 아래 팝업에서 검색 대상을 골라 검색합니다. 전체 검색과 상세 검색은 동시에 적용되지 않습니다.
-- **검색 기록**: 전체 검색어를 최대 8개까지 저장합니다. 같은 검색어는 맨 위로 올라가고, 8개를 넘으면 가장 오래된 기록부터 지웁니다. 브라우저를 다시 열어도 유지됩니다.
-- **상세보기**: 행을 누른 자리에서 펼쳐 책 소개와 원가·할인가를 보여 줍니다. 여러 행을 동시에 펼칠 수 있습니다.
-- **찜하기**: 표지의 하트를 눌러 찜하거나 해제합니다. 브라우저를 다시 열어도 유지됩니다.
-- 데스크톱 화면(최소 폭 1280px)을 기준으로 구현했습니다.
+- **도서 검색 (`/`)**
+  - **전체 검색**: 검색어 입력 후 Enter로 검색하며, 최근 전체 검색어를 최대 8개까지 저장합니다. 중복 검색어는 최상단으로 이동하고, 8개를 초과하면 오래된 기록부터 제거됩니다.
+  - **상세 검색**: `상세검색` 팝업에서 검색 대상(`제목`, `저자명`, `출판사`)을 선택해 검색합니다. 전체 검색과 상세 검색은 동시에 적용되지 않습니다.
+  - **목록 및 상세보기**: 무한 스크롤로 10권씩 이어서 불러오며, 각 행에서 상세보기(책 소개, 원가/할인가), 구매하기 링크, 찜 토글을 지원합니다. 여러 행을 동시에 펼칠 수 있습니다.
+- **내가 찜한 책 (`/wishlist`)**
+  - 찜한 도서를 최신순으로 조회하고 해제할 수 있습니다. 찜 목록과 검색 기록은 `localStorage`에 저장되어 새로고침이나 브라우저 재실행 후에도 유지됩니다.
 
 ## 실행 방법 및 환경 설정
 
-### 요구 사항
+### 사전 요구 사항
 
-- Node.js 24 (`.nvmrc` 참고)
+- Node.js 22 이상 (권장: 24, [.nvmrc](.nvmrc) 참고)
 - pnpm 10
 
-### 환경 변수
+### 환경 변수 설정
 
-프로젝트 루트에 `.env` 파일을 만들고 카카오 REST API 키를 넣습니다. 형식은 `.env.example`과 같습니다.
+프로젝트 루트에 `.env` 파일을 생성하고 카카오 REST API 키를 설정합니다. (형식은 [.env.example](.env.example) 참고, `.env`는 [.gitignore](.gitignore)에 포함되어 저장소에 커밋되지 않습니다.)
 
-```bash
-VITE_KAKAO_REST_API_KEY=발급받은_REST_API_키
+```env
+VITE_KAKAO_REST_API_KEY=your_kakao_rest_api_key
 ```
 
-### 실행
+### 설치 및 실행
 
 ```bash
 pnpm install
-```
-
-```bash
 pnpm dev
 ```
 
-브라우저에서 `http://localhost:5173`을 엽니다.
+실행 후 브라우저에서 `http://localhost:5173`으로 접속합니다.
 
-### 그 밖의 명령
+### 주요 스크립트
 
-| 명령             | 설명                       |
-| ---------------- | -------------------------- |
-| `pnpm build`     | 타입 검사 후 프로덕션 빌드 |
-| `pnpm preview`   | 빌드 결과 미리 보기        |
-| `pnpm test`      | 단위 테스트 (Vitest)       |
-| `pnpm lint`      | ESLint                     |
-| `pnpm typecheck` | TypeScript 타입 검사       |
-| `pnpm format`    | Prettier로 정리            |
+| 명령어              | 설명                                    |
+| ------------------- | --------------------------------------- |
+| `pnpm dev`          | 개발 서버 실행                          |
+| `pnpm build`        | 타입 검사 후 프로덕션 빌드              |
+| `pnpm preview`      | 빌드 결과물 미리보기                    |
+| `pnpm test`         | Vitest 단위 테스트 실행                 |
+| `pnpm lint`         | ESLint 검사 (FSD 레이어 의존 방향 포함) |
+| `pnpm typecheck`    | TypeScript 타입 검사                    |
+| `pnpm format`       | Prettier 포맷팅 적용                    |
+| `pnpm format:check` | Prettier 포맷팅 검사                    |
 
 ## 폴더 구조 및 주요 코드 설명
 
-Feature-Sliced Design(FSD)을 과제 규모에 맞게 줄여 썼습니다. 화면이 두 개뿐이라 `widgets` 계층은 두지 않았습니다.
+화면이 두 개인 과제 규모에 맞춰 Feature-Sliced Design(FSD)에서 `widgets` 계층을 생략한 5계층 구조를 사용했습니다.
 
+```text
+src/
+├── app/                 # 앱 진입점, 라우터, 전역 Provider, 레이아웃, 디자인 토큰
+│   ├── layout/          # Header, RootLayout
+│   ├── providers/       # QueryProvider
+│   └── styles/          # Tailwind CSS v4 @theme 토큰
+├── pages/               # 라우트 단위 화면 조합
+│   ├── search/          # SearchPage
+│   └── wishlist/        # WishlistPage
+├── features/            # 사용자 인터랙션 단위 기능
+│   ├── search-books/    # 검색 조건(URL), 검색 기록, 검색 UI
+│   └── toggle-wishlist/ # 찜 토글 로직, 찜 스토어, 찜 버튼
+├── entities/
+│   └── book/            # 도서 모델, 카카오 API 연동/변환, 도서 목록 UI
+└── shared/              # 도메인 비의존 공용 모듈
+    ├── api/             # axios 인스턴스
+    ├── assets/          # 아이콘 에셋
+    ├── config/          # 환경 변수, 라우트 상수
+    ├── lib/             # cn, useDismiss, useIntersectionObserver
+    └── ui/              # 디자인 시스템 기반 공용 UI 컴포넌트
 ```
-src
-├── app                  # 앱 진입점: 라우터, 전역 Provider, 레이아웃, 전역 스타일
-│   ├── layout           # Header, RootLayout
-│   ├── providers        # QueryProvider
-│   └── styles           # Tailwind 테마(디자인 토큰)
-├── pages                # 라우트 단위 화면. feature와 entity를 조립한다
-│   ├── search
-│   └── wishlist
-├── features             # 사용자 행동 단위
-│   ├── search-books     # 전체·상세 검색, 검색 기록
-│   └── toggle-wishlist  # 찜하기
-├── entities
-│   └── book             # 책 모델, 카카오 API 호출·변환, 책 목록 UI
-└── shared               # 도메인을 모르는 공용 코드
-    ├── api              # axios 클라이언트
-    ├── assets           # 아이콘
-    ├── config           # 환경 변수, 라우트 경로
-    ├── lib              # cn, useDismiss, useIntersectionObserver
-    └── ui               # Button, LinkButton, IconButton, Select, Popover, EmptyState ...
-```
 
-### 의존 방향
+### 레이어 의존 규칙
 
-`app → pages → features → entities → shared` 한 방향으로만 import합니다. 아래 계층이 위 계층을 import하면 ESLint(`no-restricted-imports`)가 오류를 냅니다. 규칙은 [eslint.config.js](eslint.config.js)에 있습니다.
+모든 import는 `app → pages → features → entities → shared` 단방향만 허용합니다. 하위 레이어가 상위 레이어를 참조하면 [eslint.config.js](eslint.config.js)의 `no-restricted-imports` 규칙에서 lint 에러로 차단합니다.
 
-### 주요 코드
+### 주요 모듈
 
-| 파일                                                                                                   | 역할                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [entities/book/api/toBook.ts](src/entities/book/api/toBook.ts)                                         | 카카오 응답을 화면 모델(`Book`)로 변환합니다. 응답에 고유 id가 없어 ISBN을 식별 키로 쓰고, ISBN이 없으면 상세 URL을 씁니다. 할인가가 정가보다 쌀 때만 할인으로 봅니다. |
-| [entities/book/api/bookSearchQuery.ts](src/entities/book/api/bookSearchQuery.ts)                       | 쿼리 키, 다음 페이지 계산, 페이지 묶음을 한 목록으로 펴는 함수입니다. 페이지 사이에 겹쳐 오는 책을 한 번만 남깁니다.                                                   |
-| [entities/book/api/useBookSearchQuery.ts](src/entities/book/api/useBookSearchQuery.ts)                 | `useInfiniteQuery`로 책을 10개씩 이어 불러옵니다.                                                                                                                      |
-| [entities/book/ui/BookListItem.tsx](src/entities/book/ui/BookListItem.tsx)                             | 책 한 행입니다. 접힌 모양과 펼친 모양을 함께 가집니다. 표지 위에 올릴 컴포넌트(`Overlay`)를 바깥에서 주입받습니다.                                                     |
-| [features/search-books/model/searchCondition.ts](src/features/search-books/model/searchCondition.ts)   | URL 쿼리스트링과 검색 조건(`{ query, target }`)을 서로 변환합니다.                                                                                                     |
-| [features/search-books/model/searchHistory.ts](src/features/search-books/model/searchHistory.ts)       | 검색 기록 추가·삭제 규칙(최대 8개, 중복은 맨 위로)을 담은 순수 함수입니다.                                                                                             |
-| [features/toggle-wishlist/model/wishlistStore.ts](src/features/toggle-wishlist/model/wishlistStore.ts) | 찜 목록 스토어입니다. 찜한 시점의 책 정보를 localStorage에 저장합니다.                                                                                                 |
-| [shared/ui](src/shared/ui)                                                                             | 피그마의 Style·Elements를 기준으로 직접 만든 공용 컴포넌트입니다. 색과 글자 크기는 [app/styles/index.css](src/app/styles/index.css)의 `@theme` 토큰을 씁니다.          |
+- **API 연동 및 모델 변환**
+  - [src/shared/api/kakaoClient.ts](src/shared/api/kakaoClient.ts): 카카오 API 기본 URL, 인증 헤더(`KakaoAK`), 타임아웃을 공통 설정한 axios 인스턴스
+  - [src/entities/book/api/searchBooks.ts](src/entities/book/api/searchBooks.ts): 도서 검색 API 호출 및 사용자 표시용 에러 메시지 분기(`MissingApiKeyError`, `getSearchErrorMessage`)
+  - [src/entities/book/api/toBook.ts](src/entities/book/api/toBook.ts): 카카오 응답 DTO를 화면 모델(`Book`)로 정규화 (고유 ID 부재 시 `isbn || url` 사용, `sale_price` 유효성 판별)
+  - [src/entities/book/api/bookSearchQuery.ts](src/entities/book/api/bookSearchQuery.ts): 쿼리 키, 다음 페이지 계산(API 최대 50페이지 제한 반영), 페이지 경계 중복 도서 제거
+  - [src/entities/book/api/useBookSearchQuery.ts](src/entities/book/api/useBookSearchQuery.ts): `useInfiniteQuery` 기반 10건 단위 무한 스크롤 훅
+- **검색 및 찜 상태**
+  - [src/features/search-books/model/searchCondition.ts](src/features/search-books/model/searchCondition.ts): URL 쿼리스트링(`query`, `target`)과 검색 조건 객체 간 파싱·직렬화
+  - [src/features/search-books/model/searchHistory.ts](src/features/search-books/model/searchHistory.ts): 최대 8개 유지 및 중복 최상단 이동 규칙을 담은 순수 함수
+  - [src/features/toggle-wishlist/model/wishlistStore.ts](src/features/toggle-wishlist/model/wishlistStore.ts): `localStorage` 영속화 찜 목록 스토어 (카카오 API에 ID 기반 재조회 엔드포인트가 없어 찜한 시점의 `Book` 스냅샷 저장)
+- **UI 컴포넌트**
+  - [src/entities/book/ui/BookListItem.tsx](src/entities/book/ui/BookListItem.tsx): 접힘/펼침 상태를 자체 관리하는 도서 행 컴포넌트. 표지 오버레이를 외부에서 주입받아 `entities`가 `features`를 직접 참조하지 않도록 분리
+  - [src/shared/ui](src/shared/ui): Figma Style/Elements 규격에 맞춰 직접 구현한 공용 UI (`Button`, `LinkButton`, `IconButton`, `Select`, `Popover`, `EmptyState`, `ErrorState`, `Skeleton`, `InfiniteScrollTrigger`)
 
 ## 라이브러리 선택 이유
 
-| 라이브러리                       | 선택 이유                                                                                                                                                                                                           |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vite + React 19 + TypeScript** | 서버 렌더링이 필요 없는 화면 두 개짜리 앱이라 SPA로 충분했습니다. 과제 요구 기술(React, TypeScript)에 맞췄습니다.                                                                                                   |
-| **pnpm**                         | `package.json`에 적지 않은 패키지를 import할 수 없어 유령 의존성을 막아 줍니다. 전역 저장소와 하드 링크를 써서 설치가 빠르고 디스크를 덜 씁니다. `pnpm-lock.yaml`과 `packageManager` 필드로 같은 버전을 재현합니다. |
-| **TanStack Query**               | 과제 요구 기술입니다. 무한 스크롤(`useInfiniteQuery`), 요청 취소, 캐시, 로딩·에러 상태를 직접 만들지 않아도 됩니다.                                                                                                 |
-| **axios**                        | 공용 인스턴스에 기본 URL, 인증 헤더, 제한 시간을 한 번만 설정하고, 응답 상태가 실패일 때 자동으로 예외를 던져 React Query의 에러 처리와 바로 맞물립니다.                                                            |
-| **Zustand (+ persist)**          | 찜 목록과 검색 기록은 서버 데이터가 아니라 브라우저에 남겨야 하는 상태입니다. `persist` 미들웨어로 localStorage 저장을 맡기고, 선택자로 필요한 값만 구독합니다.                                                     |
-| **React Router**                 | 화면 두 개의 라우팅과, 검색 조건을 URL 쿼리스트링에 두기 위해(`useSearchParams`) 썼습니다.                                                                                                                          |
-| **Tailwind CSS v4**              | 피그마의 색·타이포 토큰을 `@theme`에 한 번 정의하고 유틸리티 클래스로 씁니다. 별도 설정 파일 없이 CSS에서 관리합니다.                                                                                               |
-| **Vitest**                       | Vite 설정을 그대로 써서 추가 설정이 거의 없습니다. 핵심 로직을 순수 함수로 분리해 단위 테스트합니다.                                                                                                                |
-| **ESLint, Prettier**             | 코드 규칙과 형식을 통일하고, 계층 간 의존 방향을 검사합니다. GitHub Actions에서 형식·린트·타입·테스트·빌드를 PR마다 실행합니다.                                                                                     |
-
-UI 컴포넌트 라이브러리는 쓰지 않았습니다. 피그마에 디자인 시스템이 정의되어 있어 버튼, 셀렉트, 팝오버를 그 규격대로 직접 만들었습니다.
+- **React 19 + TypeScript + Vite**: 과제 필수 기술 스택(React, TypeScript)을 따르며, SSR이 필요 없는 2페이지 규모 SPA로 구성해 빌드와 개발 피드백 속도가 빠른 Vite를 선택했습니다.
+- **TanStack Query**: 과제 필수 기술 스택이자 무한 스크롤(`useInfiniteQuery`), 요청 취소(`AbortSignal`), 캐싱, 로딩/에러 상태 관리를 일관되게 처리하기 위해 사용했습니다.
+- **axios**: 공통 `baseURL`, 인증 헤더, 타임아웃 설정을 인스턴스 단위로 관리하고, HTTP 에러를 예외로 던져 TanStack Query의 에러 흐름과 자연스럽게 연결했습니다.
+- **Zustand (`persist`)**: 서버 상태가 아닌 브라우저 영속 상태(찜 목록, 검색 기록)를 보일러플레이트 없이 관리하고, 셀렉터 단위로 구독 범위를 제어하기 위해 선택했습니다.
+- **React Router**: 두 화면(`/`, `/wishlist`) 라우팅과 `useSearchParams`를 활용한 URL 기반 검색 상태 동기화에 사용했습니다.
+- **Tailwind CSS v4**: 별도 UI 라이브러리 없이 Figma 디자인 토큰을 [src/app/styles/index.css](src/app/styles/index.css)의 `@theme`으로 정의하고 공용 컴포넌트를 규격대로 구현했습니다.
+- **Vitest / ESLint / Prettier**: Vite 설정을 공유하는 Vitest로 핵심 비즈니스 로직을 단위 테스트하고, ESLint·Prettier와 [GitHub Actions CI](.github/workflows/ci.yml)로 포맷·린트·타입·테스트·빌드를 검증합니다.
 
 ## 강조하고 싶은 기능
 
-### 1. 검색 조건을 URL 하나로 관리
+### 1. URL 기반 검색 상태 관리
 
-검색 조건을 컴포넌트 상태가 아니라 URL(`?query=한강&target=person`)에 둡니다.
+검색 조건을 컴포넌트 상태가 아니라 URL 쿼리스트링(`?query=한강&target=person`)으로 관리합니다([useBookSearchCondition.ts](src/features/search-books/model/useBookSearchCondition.ts)).
 
-- 새로고침, 뒤로 가기, 링크 공유에서 검색 결과가 그대로 유지됩니다.
-- 전체 검색어와 상세 검색어를 따로 두지 않고 `{ query, target }` 한 벌만 둡니다. `target`이 있으면 상세 검색, 없으면 전체 검색입니다. "전체 검색과 상세 검색은 동시에 할 수 없다"는 요구사항이 초기화 코드 없이 구조로 지켜집니다.
+- 새로고침, 브라우저 뒤로 가기, 링크 공유 시에도 동일한 검색 결과가 유지되며, 찜 목록 화면에 다녀와도 마지막 검색 쿼리를 복원합니다([lastSearchStore.ts](src/features/search-books/model/lastSearchStore.ts)).
+- 전체 검색과 상세 검색을 별도 상태로 나누지 않고 `{ query, target }` 단일 모델로 표현했습니다. `target` 유무로 모드가 결정되므로 "전체 검색과 상세 검색은 동시에 적용되지 않는다"는 규칙이 추가 초기화 로직 없이 구조적으로 보장됩니다.
 
-### 2. 다시 그리는 범위 줄이기
+### 2. 리렌더링 범위 최소화 및 렌더링 최적화
 
-- 책 행(`BookListItem`)을 `memo`로 감싸고, 펼침 상태를 행 안에 두었습니다.
-- 찜 버튼은 그 책의 찜 여부(boolean)만 구독합니다.
-- 검색창 입력값은 검색창 안의 상태라, 글자를 칠 때 결과 목록은 다시 그려지지 않습니다.
+- **도서 행 격리**: [BookListItem.tsx](src/entities/book/ui/BookListItem.tsx)를 `React.memo`로 감싸고 펼침 상태(`expanded`)를 각 행 내부에 두어, 다음 페이지를 추가 로드하거나 특정 행을 여닫을 때 관련 없는 행이 리렌더링되지 않도록 했습니다. 표지 오버레이는 `ReactNode` 대신 컴포넌트 타입(`Overlay`)으로 전달해 참조 안정성을 유지합니다.
+- **구독 단위 최소화**: [WishlistToggleButton.tsx](src/features/toggle-wishlist/ui/WishlistToggleButton.tsx)는 전체 목록이 아니라 해당 도서의 찜 여부(`boolean`)만 셀렉터로 구독합니다.
+- **입력 상태 분리**: [SearchInput.tsx](src/features/search-books/ui/SearchInput.tsx)의 입력값을 로컬 상태로 유지해 타이핑 중 검색 결과 목록이 리렌더링되지 않습니다.
+- **점진 렌더링 및 코드 스플리팅**: 찜 목록 페이지([WishlistPage.tsx](src/pages/wishlist/WishlistPage.tsx))는 `React.lazy`로 초기 번들에서 분리했고, 로컬 데이터가 많아져도 초기 DOM 부담을 줄이기 위해 10권 단위로 점진 렌더링합니다.
+- **이미지 및 요청 최적화**: 표지 이미지에 고정 크기를 지정해 레이아웃 시프트를 방지하고 `loading="lazy"`를 적용했습니다. 검색 요청은 5분 캐시(`staleTime`), 창 포커스 재요청 비활성화, 검색어 변경 시 이전 요청 취소(`AbortSignal`)를 적용했습니다.
 
-개발 서버에서 렌더 로그로 확인한 결과입니다.
+### 3. API 엣지 케이스 대응과 순수 함수 단위 테스트
 
-| 동작                                    | 다시 그려진 행     |
-| --------------------------------------- | ------------------ |
-| 다음 10개 불러오기 (10행 → 20행 → 30행) | 새로 추가된 10행만 |
-| 한 행의 "상세보기" 클릭                 | 그 행 1개만        |
+카카오 책 검색 API의 응답 특성(고유 ID 부재, 할인가 미제공 시 `-1` 반환, 페이지 경계 중복 도서, 최대 50페이지 제한)을 변환 및 쿼리 계층에서 흡수했습니다. 도서 정규화, 페이지네이션/중복 제거, URL 파싱, 검색 기록, 찜 토글 로직을 React 및 스토어와 분리된 순수 함수로 작성해 단위 테스트로 검증합니다.
 
-### 3. 계층 구조와 의존 방향 강제
+### 4. 레이어 경계 강제와 재사용 공용 모듈
 
-책 행은 찜 기능을 알지 못합니다. 표지 위에 올릴 컴포넌트를 `Overlay` prop으로 받고, 페이지가 찜 버튼을 넣어 줍니다. 덕분에 `entities`가 `features`를 import하지 않고, 이 방향은 ESLint 규칙으로 검사합니다.
-
-### 4. 핵심 로직은 순수 함수로 분리해 테스트
-
-검색 기록 규칙, 찜 토글, 응답 변환, 다음 페이지 계산, URL 변환을 React와 스토어 밖의 순수 함수로 두고 단위 테스트 31개로 검증합니다.
-
-### 5. 요청과 이미지 최적화
-
-- 같은 검색은 5분 동안 캐시를 쓰고, 창에 다시 포커스해도 재요청하지 않습니다.
-- 검색어가 바뀌면 진행 중이던 이전 요청을 취소합니다.
-- 표지 이미지는 크기를 고정해 늦게 떠도 레이아웃이 밀리지 않고, 화면 밖 이미지는 `loading="lazy"`로 미룹니다.
-- 찜 페이지는 `React.lazy`로 분리했습니다.
+`BookList`와 `BookListItem`은 찜 기능을 직접 알지 못하며, 페이지 레벨에서 `Overlay={WishlistToggleButton}`을 주입합니다. 공용 오버레이 닫기([useDismiss.ts](src/shared/lib/useDismiss.ts))와 무한 스크롤 감지([useIntersectionObserver.ts](src/shared/lib/useIntersectionObserver.ts))를 커스텀 훅으로 분리해 `Popover`, `Select`, `SearchInput`, `InfiniteScrollTrigger` 전반에서 재사용했습니다.
