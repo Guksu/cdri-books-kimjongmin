@@ -65,7 +65,7 @@ export function SearchInput({ defaultValue, onSearch }: SearchInputProps) {
           <img src={iconSearch} alt="" width={30} height={30} />
           <input
             ref={inputRef}
-            type="search"
+            type="text"
             enterKeyHint="search"
             autoComplete="off"
             aria-label="도서 검색어"
@@ -73,7 +73,7 @@ export function SearchInput({ defaultValue, onSearch }: SearchInputProps) {
             value={value}
             onChange={(event) => setValue(event.target.value)}
             onFocus={() => setFocused(true)}
-            className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium text-black outline-none placeholder:text-content-subtitle [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium text-black outline-none placeholder:text-content-subtitle"
           />
         </form>
         {historyOpen && (
@@ -90,7 +90,11 @@ export function SearchInput({ defaultValue, onSearch }: SearchInputProps) {
                 <IconButton
                   icon={iconClose}
                   aria-label={`검색 기록 "${keyword}" 삭제`}
-                  onClick={() => removeKeyword(keyword)}
+                  onClick={() => {
+                    removeKeyword(keyword);
+                    // 지운 버튼과 함께 포커스가 사라지지 않도록 입력창으로 이동
+                    inputRef.current?.focus();
+                  }}
                 />
               </li>
             ))}

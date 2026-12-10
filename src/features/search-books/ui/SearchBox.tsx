@@ -17,9 +17,10 @@ export function SearchBox({ condition, onSearch }: SearchBoxProps) {
         도서 검색
       </h2>
       <div className="mt-[29px] flex items-center gap-4">
-        {/* URL 검색어가 외부에서 바뀔 때(뒤로 가기, 상세 검색 전환 등) 입력값 동기화 */}
+        {/* 검색 조건이 바뀔 때마다 다시 마운트해 입력값 동기화.
+            target까지 key에 넣어, 상세 검색으로 전환할 때 입력만 해 둔 글자도 비움 */}
         <SearchInput
-          key={generalQuery}
+          key={`${condition.target ?? ''}:${condition.query}`}
           defaultValue={generalQuery}
           onSearch={(keyword) => onSearch({ query: keyword, target: null })}
         />

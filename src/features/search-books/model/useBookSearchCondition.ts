@@ -18,8 +18,13 @@ export function useBookSearchCondition() {
   }, [condition, remember]);
 
   const search = useCallback(
-    (next: BookSearchCondition) => setSearchParams(serializeSearchCondition(next)),
-    [setSearchParams],
+    (next: BookSearchCondition) => {
+      const nextParams = serializeSearchCondition(next);
+      // 같은 조건으로 다시 검색하면 브라우저 기록을 쌓지 않음(뒤로 가기가 헛돌지 않게)
+      if (nextParams.toString() === serializeSearchCondition(condition).toString()) return;
+      setSearchParams(nextParams);
+    },
+    [condition, setSearchParams],
   );
 
   return { condition, search };
