@@ -7,7 +7,6 @@ import { toBook } from './toBook';
 
 export interface SearchBooksParams {
   query: string;
-  /** 지정하지 않으면 전체 필드에서 검색한다. */
   target?: SearchTarget | null;
   page: number;
   size: number;
@@ -20,6 +19,18 @@ export interface BookSearchPage {
   isEnd: boolean;
 }
 
+export class MissingApiKeyError extends Error {
+  constructor() {
+    super('카카오 REST API 키가 설정되지 않았습니다. .env 파일을 확인해 주세요.');
+    this.name = 'MissingApiKeyError';
+  }
+}
+
+export function getSearchErrorMessage(error: unknown): string {
+  if (error instanceof MissingApiKeyError) return error.message;
+  return '도서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+}
+
 export async function searchBooks({
   query,
   target,
@@ -28,7 +39,7 @@ export async function searchBooks({
   signal,
 }: SearchBooksParams): Promise<BookSearchPage> {
   if (!env.kakaoRestApiKey) {
-    throw new Error('카카오 REST API 키가 설정되지 않았습니다. .env 파일을 확인해 주세요.');
+    throw new MissingApiKeyError();
   }
 
   const { data } = await kakaoClient.get<KakaoBookSearchResponse>('/v3/search/book', {
