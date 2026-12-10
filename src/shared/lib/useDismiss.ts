@@ -1,9 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-/**
- * 요소 바깥을 누르거나 Escape를 누르면 onDismiss를 호출한다.
- * Select, Popover, 검색 기록 목록처럼 떠 있는 UI를 닫는 데 함께 쓴다.
- */
+// 컨테이너 외부 클릭 또는 Escape 입력 시 onDismiss 호출
 export function useDismiss(
   ref: RefObject<HTMLElement | null>,
   onDismiss: () => void,
@@ -18,7 +15,8 @@ export function useDismiss(
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onDismiss();
+      // 안쪽 요소가 Escape를 이미 처리했으면(preventDefault) 여기서는 닫지 않는다.
+      if (event.key === 'Escape' && !event.defaultPrevented) onDismiss();
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
