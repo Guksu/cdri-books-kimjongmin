@@ -20,7 +20,7 @@
 
 ### 사전 요구 사항
 
-- Node.js 22 이상 (권장: 24, [.nvmrc](.nvmrc) 참고)
+- Node.js 24 ([.nvmrc](.nvmrc) 기준이며 CI도 같은 버전을 사용합니다. Vite 8의 요구 사항에 따라 최소 22.12 이상이 필요합니다.)
 - pnpm 10
 
 ### 환경 변수 설정
@@ -133,8 +133,9 @@ src/
 
 - **커스텀 셀렉트 키보드 조작**: [Select.tsx](src/shared/ui/Select.tsx)에서 `Enter`/`Space`/`↓`로 열기, `↑`/`↓`로 옵션 이동, `Enter`로 선택, `Escape`로 닫기 및 트리거 포커스 복귀를 지원합니다.
 - **중첩 오버레이 `Escape` 격리**: 상세 검색 `Popover` 내부에서 `Select`가 열려 있을 때 `Escape`를 누르면 `event.preventDefault()`와 [useDismiss.ts](src/shared/lib/useDismiss.ts)의 `!event.defaultPrevented` 체크를 통해 `Select`만 먼저 닫히도록 했습니다.
-- **조건부 포커스 복귀**: [Popover.tsx](src/shared/ui/Popover.tsx)가 닫혀 내부 포커스가 `document.body`로 떨어질 때만 트리거로 포커스를 되돌리고, 바깥 요소를 직접 클릭해 닫은 경우에는 해당 요소의 포커스를 유지합니다.
-- **시각·스크린 리더·모션 배려**: 전역 `:focus-visible` 포커스 링([index.css](src/app/styles/index.css), 입력창 제외), 시맨틱 헤딩 계층(`h1` 로고 → `h2` 페이지 제목 → `h3` 도서 제목), 결과 건수 `role="status"`([CountText.tsx](src/shared/ui/CountText.tsx)), 스켈레톤 `motion-reduce:animate-none`([Skeleton.tsx](src/shared/ui/Skeleton.tsx))을 적용했습니다.
+- **조건부 포커스 복귀**: [Popover.tsx](src/shared/ui/Popover.tsx)가 닫혀 내부 포커스가 `document.body`로 떨어질 때만 트리거로 포커스를 되돌리고, 바깥 요소를 직접 클릭해 닫은 경우에는 해당 요소의 포커스를 유지합니다. `Tab`으로 포커스가 팝업 밖으로 나가면 팝업을 닫고 포커스는 이동한 요소에 그대로 둡니다.
+- **상세보기 토글 포커스 유지**: [BookListItem.tsx](src/entities/book/ui/BookListItem.tsx)는 접힌 행과 펼친 행의 버튼이 서로 다른 요소라, 키보드로 여닫은 뒤에도 포커스가 `상세보기` 버튼에 남도록 되돌립니다.
+- **시각·스크린 리더·모션 배려**: 전역 `:focus-visible` 포커스 링([index.css](src/app/styles/index.css), 입력창 제외), 시맨틱 헤딩 계층(`h1` 로고 → `h2` 페이지 제목 → `h3` 도서 제목), 결과 건수 `role="status"`와 로딩 중 `aria-busy`([CountText.tsx](src/shared/ui/CountText.tsx)), 스켈레톤 `motion-reduce:animate-none`([Skeleton.tsx](src/shared/ui/Skeleton.tsx))을 적용했습니다.
 
 ### 4. 리렌더링 범위 최소화 및 렌더링 최적화
 
@@ -145,4 +146,4 @@ src/
 
 ### 5. API 엣지 케이스 대응, 레이어 경계 강제 및 단위 테스트
 
-카카오 책 검색 API의 응답 특성(고유 ID 부재, 할인가 미제공 시 `-1` 반환, 페이지 경계 중복 도서, 최대 50페이지 제한)을 변환·쿼리 계층에서 처리하고, API 키 누락 및 네트워크 오류 시 한글 안내 문구와 `다시 시도` 버튼을 제공합니다. 핵심 로직은 순수 함수로 분리해 단위 테스트로 검증하며, `entities`가 `features`를 참조하지 못하도록 `Overlay` 주입 구조와 ESLint `no-restricted-imports` 규칙을 적용했습니다.
+카카오 책 검색 API의 응답 특성(고유 ID 부재, 할인가 미제공 시 `-1` 반환, 페이지 경계 중복 도서, 최대 50페이지 제한)을 변환·쿼리 계층에서 처리하고, API 키 누락 및 네트워크 오류 시 한글 안내 문구와 `다시 시도` 버튼을 제공합니다. 건수가 확정되지 않은 로딩 중에는 숫자 자리에 스켈레톤을 두고, 요청이 실패하면 건수를 표시하지 않으며, 가격이 0원으로 내려오는 도서는 `가격 정보 없음`으로 표시합니다. 핵심 로직은 순수 함수로 분리해 단위 테스트로 검증하며, `entities`가 `features`를 참조하지 못하도록 `Overlay` 주입 구조와 ESLint `no-restricted-imports` 규칙을 적용했습니다.
