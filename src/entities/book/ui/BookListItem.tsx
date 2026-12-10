@@ -1,4 +1,4 @@
-import { memo, useState, type ComponentType } from 'react';
+import { memo, useEffect, useRef, useState, type ComponentType } from 'react';
 
 import iconChevron from '@/shared/assets/icon-chevron.svg';
 import { cn } from '@/shared/lib/cn';
@@ -21,6 +21,16 @@ interface BookListItemProps {
 
 function BookListItemBase({ book, Overlay }: BookListItemProps) {
   const [expanded, setExpanded] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const toggledByUserRef = useRef(false);
+
+  // 접힘·펼침은 서로 다른 레이아웃이라 토글 버튼이 새로 만들어진다.
+  // 버튼을 눌러 전환한 경우 새 버튼으로 포커스를 돌려보낸다.
+  useEffect(() => {
+    if (!toggledByUserRef.current) return;
+    toggledByUserRef.current = false;
+    toggleRef.current?.focus();
+  }, [expanded]);
 
   const authors = book.authors.join(', ');
   const overlay = Overlay && <Overlay book={book} />;
@@ -29,8 +39,12 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
     <Button
       variant="secondary"
       className="w-[115px]"
+      ref={toggleRef}
       aria-expanded={expanded}
-      onClick={() => setExpanded((prev) => !prev)}
+      onClick={() => {
+        toggledByUserRef.current = true;
+        setExpanded((prev) => !prev);
+      }}
     >
       상세보기
       <img
@@ -48,7 +62,9 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
       <li className="flex h-[100px] items-center border-b border-divider pr-4 pl-12">
         <BookThumbnail src={book.thumbnail} title={book.title} size="sm" overlay={overlay} />
         <div className="ml-12 flex min-w-0 flex-1 items-center gap-4">
-          <h3 className="truncate text-[18px] leading-[26px] font-bold">{book.title}</h3>
+          <h3 title={book.title} className="truncate text-[18px] leading-[26px] font-bold">
+            {book.title}
+          </h3>
           <p className="max-w-[40%] shrink-0 truncate text-[14px] leading-[22px] font-medium text-content-secondary">
             {authors}
           </p>
@@ -68,9 +84,10 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
     <li className="flex min-h-[344px] gap-8 border-b border-divider pt-6 pr-4 pb-10 pl-[54px]">
       <BookThumbnail src={book.thumbnail} title={book.title} size="lg" overlay={overlay} />
       <div className="w-[360px] shrink-0 pt-5">
-        <div className="flex items-center gap-4">
-          <h3 className="truncate text-[18px] leading-[26px] font-bold">{book.title}</h3>
-          <p className="max-w-[40%] shrink-0 truncate text-[14px] leading-[22px] font-medium text-content-subtitle">
+        {/* 펼친 상태에서는 제목을 자르지 않고 줄바꿈해 끝까지 보여 줌 */}
+        <div className="flex flex-wrap items-baseline gap-x-4">
+          <h3 className="text-[18px] leading-[26px] font-bold break-keep">{book.title}</h3>
+          <p className="max-w-full truncate text-[14px] leading-[22px] font-medium text-content-subtitle">
             {authors}
           </p>
         </div>
