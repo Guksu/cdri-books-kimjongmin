@@ -9,8 +9,10 @@ const NAV_LINK_CLASS = 'text-body1 text-content-primary border-b pt-[7px] pb-1.5
 export function Header() {
   const lastSearch = useLastSearchStore((state) => state.search);
 
+  const searchTo = { pathname: ROUTES.search, search: lastSearch };
+
   const navItems = [
-    { to: { pathname: ROUTES.search, search: lastSearch }, label: '도서 검색' },
+    { to: searchTo, label: '도서 검색' },
     { to: { pathname: ROUTES.wishlist, search: '' }, label: '내가 찜한 책' },
   ];
 
@@ -18,7 +20,7 @@ export function Header() {
     <header className="h-20 bg-white">
       <div className="relative mx-auto flex h-full max-w-[1920px] items-center pl-[8.33%]">
         <h1 className="text-title1">
-          <Link to={ROUTES.search} className="text-content-primary">
+          <Link to={searchTo} className="text-content-primary">
             CERTICOS BOOKS
           </Link>
         </h1>
