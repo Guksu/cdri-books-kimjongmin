@@ -9,6 +9,7 @@ const NAV_LINK_CLASS = 'text-body1 text-content-primary border-b pt-[7px] pb-1.5
 export function Header() {
   const lastSearch = useLastSearchStore((state) => state.search);
 
+  // 로고와 "도서 검색" 탭 모두 직전 검색 쿼리를 유지한 채 검색 화면으로 이동
   const searchTo = { pathname: ROUTES.search, search: lastSearch };
 
   const navItems = [

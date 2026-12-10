@@ -13,15 +13,10 @@ interface SelectProps<T extends string> {
   options: readonly SelectOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** 스크린 리더용 이름 */
   label: string;
   className?: string;
 }
 
-/**
- * 밑줄형 셀렉트. 디자인대로 펼친 목록에는 현재 선택한 값을 뺀 나머지만 보여 준다.
- * 키보드: 트리거에서 Enter·Space·↓로 열고, ↑↓로 옮기고, Enter로 고르고, Escape로 닫는다.
- */
 export function Select<T extends string>({
   options,
   value,
@@ -39,10 +34,25 @@ export function Select<T extends string>({
   useDismiss(containerRef, close, open);
 
   const selected = options.find((option) => option.value === value);
+  // 디자인 시안에 맞춰 현재 선택된 옵션은 드롭다운 목록에서 제외
   const restOptions = options.filter((option) => option.value !== value);
 
-  const optionButtons = () =>
-    Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+  const moveFocus = (direction: 1 | -1) => {
+    const buttons = Array.from(
+      listRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    );
+    if (buttons.length === 0) return;
+
+    const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (currentIndex === -1) {
+      const edgeIndex = direction === 1 ? 0 : buttons.length - 1;
+      buttons[edgeIndex]?.focus();
+      return;
+    }
+
+    const nextIndex = (currentIndex + direction + buttons.length) % buttons.length;
+    buttons[nextIndex]?.focus();
+  };
 
   const handleSelect = (next: T) => {
     onChange(next);
@@ -50,14 +60,16 @@ export function Select<T extends string>({
     triggerRef.current?.focus();
   };
 
+  // 키보드 조작: 방향키로 열기·옵션 순환, Escape로 현재 셀렉트만 닫기
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape' && open) {
-      // 이 셀렉트만 닫는다. 바깥(팝오버 등)의 Escape 처리까지 가지 않게 막는다.
+      // 바깥 오버레이(Popover 등)의 useDismiss까지 Escape가 전파되지 않도록 차단
       event.preventDefault();
       close();
       triggerRef.current?.focus();
       return;
     }
+
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 
     event.preventDefault();
@@ -66,11 +78,7 @@ export function Select<T extends string>({
       return;
     }
 
-    const buttons = optionButtons();
-    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    const next = current === -1 ? (step === 1 ? 0 : buttons.length - 1) : current + step;
-    buttons[(next + buttons.length) % buttons.length]?.focus();
+    moveFocus(event.key === 'ArrowDown' ? 1 : -1);
   };
 
   return (

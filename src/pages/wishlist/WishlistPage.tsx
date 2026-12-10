@@ -9,15 +9,10 @@ import { EmptyState } from '@/shared/ui/EmptyState';
 import { InfiniteScrollTrigger } from '@/shared/ui/InfiniteScrollTrigger';
 
 export function WishlistPage() {
-  /**
-   * 화면에 들어온 시점의 찜 목록을 그대로 보여 준다.
-   * 여기서 찜을 해제해도 행을 바로 지우지 않아, 잘못 눌렀을 때 다시 찜할 수 있다.
-   * 해제한 책은 이 화면에 다시 들어올 때 목록에서 빠진다.
-   */
+  // 진입 시점 목록을 고정해 찜 해제 시 행이 즉시 사라지지 않도록 함 (재진입 시 제거)
   const [books] = useState(() => useWishlistStore.getState().items);
-  // 건수는 실제로 찜한 수를 따른다.
   const wishedCount = useWishlistStore((state) => state.items.length);
-  // 찜 목록은 이미 메모리에 있지만, 검색 목록과 같이 10개씩만 그려 DOM 크기를 줄인다.
+  // 로컬 데이터지만 목록이 길어질 때 초기 DOM 크기를 줄이기 위해 10개 단위로 점진 렌더링
   const [visibleCount, setVisibleCount] = useState(BOOK_PAGE_SIZE);
 
   const visibleBooks = books.slice(0, visibleCount);
