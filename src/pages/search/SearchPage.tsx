@@ -1,0 +1,66 @@
+import { useBookSearchQuery } from '@/entities/book/api/useBookSearchQuery';
+import { BookList } from '@/entities/book/ui/BookList';
+import { BookListSkeleton } from '@/entities/book/ui/BookListSkeleton';
+import { useBookSearchCondition } from '@/features/search-books/model/useBookSearchCondition';
+import { SearchBox } from '@/features/search-books/ui/SearchBox';
+import { CountText } from '@/shared/ui/CountText';
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { ErrorState } from '@/shared/ui/ErrorState';
+import { InfiniteScrollTrigger } from '@/shared/ui/InfiniteScrollTrigger';
+
+export function SearchPage() {
+  const { condition, search } = useBookSearchCondition();
+  const {
+    data,
+    error,
+    isPending,
+    isError,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useBookSearchQuery(condition);
+
+  const hasQuery = condition.query.length > 0;
+  const books = data?.books ?? [];
+
+  const renderResult = () => {
+    if (!hasQuery) return <EmptyState message="검색된 결과가 없습니다." className="mt-[120px]" />;
+    if (isPending) return <BookListSkeleton />;
+    if (isError && books.length === 0) {
+      return <ErrorState message={error.message} onRetry={refetch} className="mt-[120px]" />;
+    }
+    if (books.length === 0) {
+      return <EmptyState message="검색된 결과가 없습니다." className="mt-[120px]" />;
+    }
+
+    return (
+      <>
+        <BookList books={books} />
+        {isFetchingNextPage && <BookListSkeleton count={3} />}
+        {isFetchNextPageError && (
+          <ErrorState
+            message="다음 목록을 불러오지 못했습니다."
+            onRetry={fetchNextPage}
+            className="mt-8"
+          />
+        )}
+        <InfiniteScrollTrigger
+          onIntersect={fetchNextPage}
+          enabled={hasNextPage && !isFetchingNextPage && !isFetchNextPageError}
+        />
+      </>
+    );
+  };
+
+  return (
+    <>
+      <SearchBox condition={condition} onSearch={search} />
+      <div className="mt-6">
+        <CountText label="도서 검색 결과" count={hasQuery ? (data?.totalCount ?? 0) : 0} />
+      </div>
+      <div className="mt-9">{renderResult()}</div>
+    </>
+  );
+}
