@@ -26,6 +26,7 @@ export class MissingApiKeyError extends Error {
   }
 }
 
+// 설정 오류는 원인을 그대로 안내하고, 네트워크·라이브러리 오류는 공통 한글 문구로 치환
 export function getSearchErrorMessage(error: unknown): string {
   if (error instanceof MissingApiKeyError) return error.message;
   return '도서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';

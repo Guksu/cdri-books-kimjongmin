@@ -30,6 +30,7 @@ export function SearchPage() {
   const renderResult = () => {
     if (!hasQuery) return <EmptyState message="검색된 결과가 없습니다." className="mt-[84px]" />;
     if (isPending) return <BookListSkeleton />;
+    // 첫 페이지 실패만 전체 에러로 표시하고, 추가 페이지 실패는 목록 하단에서 별도 처리
     if (isError && books.length === 0) {
       return (
         <ErrorState
@@ -54,6 +55,7 @@ export function SearchPage() {
             className="mt-8"
           />
         )}
+        {/* 추가 페이지 실패 시에는 재시도 버튼을 누르기 전까지 자동 재요청 중단 */}
         <InfiniteScrollTrigger
           onIntersect={fetchNextPage}
           enabled={hasNextPage && !isFetchingNextPage && !isFetchNextPageError}

@@ -9,6 +9,7 @@ const NAV_LINK_CLASS = 'text-body1 text-content-primary border-b pt-[7px] pb-1.5
 export function Header() {
   const lastSearch = useLastSearchStore((state) => state.search);
 
+  // "도서 검색" 탭은 직전 검색 쿼리를 유지하고, 로고 클릭 시에만 초기 화면으로 이동
   const navItems = [
     { to: { pathname: ROUTES.search, search: lastSearch }, label: '도서 검색' },
     { to: { pathname: ROUTES.wishlist, search: '' }, label: '내가 찜한 책' },

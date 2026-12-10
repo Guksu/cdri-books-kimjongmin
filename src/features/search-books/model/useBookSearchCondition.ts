@@ -12,6 +12,7 @@ export function useBookSearchCondition() {
 
   const condition = useMemo(() => parseSearchCondition(searchParams), [searchParams]);
 
+  // 뒤로 가기·URL 직접 입력 등 search() 외 경로로 바뀐 조건도 함께 기억
   useEffect(() => {
     remember(serializeSearchCondition(condition).toString());
   }, [condition, remember]);

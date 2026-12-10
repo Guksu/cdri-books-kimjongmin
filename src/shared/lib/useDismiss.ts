@@ -15,7 +15,7 @@ export function useDismiss(
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      // 안쪽 요소가 Escape를 이미 처리했으면(preventDefault) 여기서는 닫지 않는다.
+      // 하위 오버레이(Select 등)가 Escape를 먼저 처리한 경우 중복 닫기 방지
       if (event.key === 'Escape' && !event.defaultPrevented) onDismiss();
     };
 
