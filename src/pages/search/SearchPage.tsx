@@ -38,7 +38,7 @@ export function SearchPage() {
       return (
         <ErrorState
           message={getSearchErrorMessage(error)}
-          onRetry={refetch}
+          onRetry={() => refetch()}
           className="mt-[84px]"
         />
       );
@@ -54,13 +54,13 @@ export function SearchPage() {
         {isFetchNextPageError && (
           <ErrorState
             message="다음 목록을 불러오지 못했습니다."
-            onRetry={fetchNextPage}
+            onRetry={() => fetchNextPage()}
             className="mt-8"
           />
         )}
         {/* 추가 페이지 실패 시에는 재시도 버튼을 누르기 전까지 자동 재요청 중단 */}
         <InfiniteScrollTrigger
-          onIntersect={fetchNextPage}
+          onIntersect={() => fetchNextPage()}
           enabled={hasNextPage && !isFetchingNextPage && !isFetchNextPageError}
         />
       </>

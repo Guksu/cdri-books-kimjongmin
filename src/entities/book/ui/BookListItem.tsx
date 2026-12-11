@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type ComponentType } from 'react';
+import { memo, useEffect, useRef, type ComponentType } from 'react';
 
 import iconChevron from '@/shared/assets/icon-chevron.svg';
 import { cn } from '@/shared/lib/cn';
@@ -17,10 +17,12 @@ interface BookListItemProps {
   book: Book;
   // ReactNode 대신 컴포넌트 타입을 받아 참조를 고정(memo 무효화 방지)
   Overlay?: ComponentType<BookOverlayProps>;
+  // 가상 스크롤로 행이 화면 밖에서 사라져도 유지되도록 펼침 상태는 목록이 보관
+  expanded: boolean;
+  onToggle: (bookId: string) => void;
 }
 
-function BookListItemBase({ book, Overlay }: BookListItemProps) {
-  const [expanded, setExpanded] = useState(false);
+function BookListItemBase({ book, Overlay, expanded, onToggle }: BookListItemProps) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const toggledByUserRef = useRef(false);
 
@@ -43,7 +45,7 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
       aria-expanded={expanded}
       onClick={() => {
         toggledByUserRef.current = true;
-        setExpanded((prev) => !prev);
+        onToggle(book.id);
       }}
     >
       상세보기
@@ -59,7 +61,7 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
 
   if (!expanded) {
     return (
-      <li className="flex h-[100px] items-center border-b border-divider pr-4 pl-12">
+      <div className="flex h-[100px] items-center border-b border-divider pr-4 pl-12">
         <BookThumbnail src={book.thumbnail} title={book.title} size="sm" overlay={overlay} />
         <div className="ml-12 flex min-w-0 flex-1 items-center gap-4">
           <h3 title={book.title} className="truncate text-[18px] leading-[26px] font-bold">
@@ -76,12 +78,12 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
           </LinkButton>
           {detailToggle}
         </div>
-      </li>
+      </div>
     );
   }
 
   return (
-    <li className="flex min-h-[344px] gap-8 border-b border-divider pt-6 pr-4 pb-10 pl-[54px]">
+    <div className="flex min-h-[344px] gap-8 border-b border-divider pt-6 pr-4 pb-10 pl-[54px]">
       <BookThumbnail src={book.thumbnail} title={book.title} size="lg" overlay={overlay} />
       <div className="w-[360px] shrink-0 pt-5">
         {/* 펼친 상태에서는 제목을 자르지 않고 줄바꿈해 끝까지 보여 줌 */}
@@ -106,7 +108,7 @@ function BookListItemBase({ book, Overlay }: BookListItemProps) {
           구매하기
         </LinkButton>
       </div>
-    </li>
+    </div>
   );
 }
 

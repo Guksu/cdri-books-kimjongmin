@@ -96,9 +96,10 @@ src/
   - [src/features/search-books/model/lastSearchStore.ts](src/features/search-books/model/lastSearchStore.ts): 탭 이동 시 직전 검색 쿼리를 복원하기 위한 메모리 스토어
   - [src/features/search-books/model/searchHistory.ts](src/features/search-books/model/searchHistory.ts): 최대 8개 유지 및 중복 최상단 이동 규칙을 담은 순수 함수
   - [src/features/toggle-wishlist/model/wishlistStore.ts](src/features/toggle-wishlist/model/wishlistStore.ts): `localStorage` 영속화 찜 목록 스토어 (카카오 API에 ID 기반 재조회 엔드포인트가 없어 찜한 시점의 `Book` 스냅샷 저장)
-  - [src/pages/wishlist/WishlistPage.tsx](src/pages/wishlist/WishlistPage.tsx): 진입 시점 스냅샷 기반 목록 렌더링(해제 시 즉시 제거 방지) 및 10건 단위 점진 렌더링
+  - [src/pages/wishlist/WishlistPage.tsx](src/pages/wishlist/WishlistPage.tsx): 진입 시점 스냅샷 기반 목록 렌더링(해제 시 즉시 제거 방지)
 - **UI 컴포넌트**
-  - [src/entities/book/ui/BookListItem.tsx](src/entities/book/ui/BookListItem.tsx): 접힘/펼침 상태를 자체 관리하는 도서 행 컴포넌트. 표지 오버레이를 외부에서 주입받아 `entities`가 `features`를 직접 참조하지 않도록 분리
+  - [src/entities/book/ui/BookListItem.tsx](src/entities/book/ui/BookListItem.tsx): 접힘/펼침 두 가지 레이아웃을 가진 도서 행 컴포넌트. 표지 오버레이를 외부에서 주입받아 `entities`가 `features`를 직접 참조하지 않도록 분리
+  - [src/entities/book/ui/BookList.tsx](src/entities/book/ui/BookList.tsx): 화면에 보이는 행만 그리는 가상 스크롤 목록. 행별 펼침 상태 보관
   - [src/shared/ui](src/shared/ui): Figma Style/Elements 규격에 맞춰 직접 구현한 공용 UI (`Button`, `LinkButton`, `IconButton`, `Select`, `Popover`, `CountText`, `EmptyState`, `ErrorState`, `Skeleton`, `InfiniteScrollTrigger`)
 
 ## 라이브러리 선택 이유
@@ -106,6 +107,7 @@ src/
 - **React 19 + TypeScript + Vite**: 과제 필수 기술 스택(React, TypeScript)을 따르며, SSR이 필요 없는 2페이지 규모 SPA로 구성해 빌드와 개발 피드백 속도가 빠른 Vite를 선택했습니다.
 - **pnpm**: `package.json`에 선언하지 않은 패키지는 import할 수 없어 유령 의존성을 막아 줍니다. 전역 저장소와 하드 링크로 설치가 빠르고 디스크 사용량이 적으며, `pnpm-lock.yaml`과 `packageManager` 필드로 동일한 설치 환경을 재현합니다.
 - **TanStack Query**: 과제 필수 기술 스택이자 무한 스크롤(`useInfiniteQuery`), 요청 취소(`AbortSignal`), 캐싱, 로딩/에러 상태 관리를 일관되게 처리하기 위해 사용했습니다.
+- **TanStack Virtual**: 최대 500권까지 쌓이는 목록에서 화면에 보이는 행만 DOM에 두기 위해 사용했습니다. 창 스크롤 기준(`useWindowVirtualizer`)과 행 높이 실측을 지원해 접힌 행(100px)과 펼친 행의 높이가 달라도 위치를 보정합니다.
 - **axios**: 공통 `baseURL`, 인증 헤더, 타임아웃 설정을 인스턴스 단위로 관리하고, HTTP 에러를 예외로 던져 TanStack Query의 에러 흐름과 자연스럽게 연결했습니다.
 - **Zustand (`persist`)**: 브라우저 영속 상태(찜 목록, 검색 기록)와 화면 간 메모리 상태(마지막 검색 쿼리)를 보일러플레이트 없이 관리하고, 셀렉터 단위로 구독 범위를 제어하기 위해 선택했습니다.
 - **React Router**: 두 화면(`/`, `/wishlist`) 라우팅과 `useSearchParams`를 활용한 URL 기반 검색 상태 동기화에 사용했습니다.
@@ -139,10 +141,10 @@ src/
 
 ### 4. 리렌더링 범위 최소화 및 렌더링 최적화
 
-- **도서 행 격리**: [BookListItem.tsx](src/entities/book/ui/BookListItem.tsx)를 `React.memo`로 감싸고 펼침 상태(`expanded`)를 각 행 내부에 두어, 다음 페이지를 추가 로드하거나 특정 행을 여닫을 때 관련 없는 행이 리렌더링되지 않도록 했습니다. 표지 오버레이는 `ReactNode` 대신 컴포넌트 타입(`Overlay`)으로 전달해 참조 안정성을 유지합니다.
+- **도서 행 격리**: [BookListItem.tsx](src/entities/book/ui/BookListItem.tsx)를 `React.memo`로 감싸고 펼침 여부는 `boolean`, 토글 함수는 고정된 참조로 넘겨, 다음 페이지를 추가 로드하거나 특정 행을 여닫을 때 관련 없는 행이 리렌더링되지 않도록 했습니다. 표지 오버레이는 `ReactNode` 대신 컴포넌트 타입(`Overlay`)으로 전달해 참조 안정성을 유지합니다.
 - **구독·입력 상태 분리**: [WishlistToggleButton.tsx](src/features/toggle-wishlist/ui/WishlistToggleButton.tsx)는 해당 도서의 찜 여부(`boolean`)만 구독하고, [SearchInput.tsx](src/features/search-books/ui/SearchInput.tsx)의 입력값은 로컬 상태로 두어 타이핑 중 목록이 리렌더링되지 않습니다.
-- **점진 렌더링 및 코드 스플리팅**: `WishlistPage`는 `React.lazy`로 초기 번들에서 분리했고, 로컬 찜 목록도 10권 단위로 점진 렌더링합니다.
-- **이미지 및 요청 최적화**: 표지 이미지에 고정 크기를 지정해 레이아웃 시프트를 방지하고 `loading="lazy"`를 적용했습니다. 검색 요청은 5분 캐시(`staleTime`), 창 포커스 재요청 비활성화, 검색어 변경 시 `AbortSignal` 기반 이전 요청 취소를 적용했습니다.
+- **가상 스크롤 및 코드 스플리팅**: [BookList.tsx](src/entities/book/ui/BookList.tsx)는 화면에 보이는 행과 위아래 여유분만 DOM에 그려, 100권을 불러온 상태에서도 행 약 20개만 유지합니다. 화면 밖으로 나간 행은 사라지므로 펼침 상태는 목록이 보관해 다시 돌아왔을 때 유지됩니다. `WishlistPage`는 `React.lazy`로 초기 번들에서 분리했습니다.
+- **이미지 및 요청 최적화**: 표지 이미지에 고정 크기를 지정해 레이아웃 시프트를 방지하고 `loading="lazy"`를 적용했습니다. 검색 요청은 5분 캐시(`staleTime`), 창 포커스 재요청 비활성화, 검색어 변경 시 `AbortSignal` 기반 이전 요청 취소를 적용했습니다. 다시 요청해도 결과가 같은 오류(API 키 누락, 4xx 응답)는 재시도하지 않고 바로 안내합니다([queryRetry.ts](src/app/providers/queryRetry.ts)).
 
 ### 5. API 엣지 케이스 대응, 레이어 경계 강제 및 단위 테스트
 
